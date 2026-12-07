@@ -1,5 +1,6 @@
 from django.test import override_settings
 from django.test.testcases import TestCase
+from django.utils.datastructures import MultiValueDict
 
 from djangocms_attributes_field.widgets import AttributesWidget
 
@@ -19,6 +20,35 @@ class AttributesWidgetsTestCase(TestCase):
         # value_from_datadict
         widget.value_from_datadict("", "", None)
         widget.value_omitted_from_data(None, None, None)
+
+    def test_value_to_datadict_is_the_inverse_of_value_from_datadict(self):
+        widget = AttributesWidget()
+        attributes = {"data-tracking": "google", "class": "some new classes"}
+
+        encoded = widget.value_to_datadict("attributes", attributes)
+
+        self.assertEqual(encoded, {
+            "attributes_key[attributes]": ["data-tracking", "class"],
+            "attributes_value[attributes]": ["google", "some new classes"],
+        })
+        self.assertEqual(
+            widget.value_from_datadict(MultiValueDict(encoded), {}, "attributes"),
+            attributes,
+        )
+
+    def test_value_to_datadict_without_attributes(self):
+        widget = AttributesWidget()
+        for empty in (None, "", {}):
+            with self.subTest(value=empty):
+                encoded = widget.value_to_datadict("attributes", empty)
+                self.assertEqual(
+                    widget.value_from_datadict(MultiValueDict(encoded), {}, "attributes"),
+                    {},
+                )
+
+    def test_value_to_datadict_encodes_nothing_for_a_value_it_cannot_read(self):
+        widget = AttributesWidget()
+        self.assertEqual(widget.value_to_datadict("attributes", ["class"]), {})
 
     def test_media_property(self):
         from djangocms_attributes_field.widgets import _inline_code

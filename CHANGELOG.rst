@@ -2,6 +2,13 @@
 Changelog
 =========
 
+Unreleased
+==========
+
+* feat: ``AttributesWidget.value_to_datadict()``, the inverse of
+  ``value_from_datadict()``, so that django CMS 6 can pass attributes to a
+  plugin form without a browser
+
 4.1.2 (2025-11.02)
 ==================
 

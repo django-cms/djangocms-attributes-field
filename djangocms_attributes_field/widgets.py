@@ -159,5 +159,27 @@ class AttributesWidget(Widget):
             return dict([item for item in zip(keys, values) if not item[0] == ''])
         return {}
 
+    def value_to_datadict(self, name, value):
+        """
+        The inverse of :meth:`value_from_datadict`: returns the POST parameters
+        a browser would send for the given attributes.
+
+        Used by callers without a browser, such as django CMS 6's
+        ``clean_plugin_data``, which bind a form to Python values and need to
+        know which keys this widget reads.
+
+        :param name: (str) the name of the field associated with this widget.
+        :param value: (dict) the attributes as key-value pairs.
+        """
+        if not value:
+            value = {}
+        if not isinstance(value, dict):
+            # Nothing this widget could read back: left for the caller to report.
+            return {}
+        return {
+            f'attributes_key[{name}]': list(value.keys()),
+            f'attributes_value[{name}]': [str(item) for item in value.values()],
+        }
+
     def value_omitted_from_data(self, data, files, name):
         return False
